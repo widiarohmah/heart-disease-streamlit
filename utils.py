@@ -277,7 +277,7 @@ def model_svc_optimasi(k=10, C=1, gamma="scale", probabilitas=True):
     ])
 
 
-@st.cache_resource(show_spinner="Menjalankan Grid Search (64 kombinasi x 5-fold)...")
+@st.cache_resource(show_spinner="Menjalankan Grid Search...")
 def jalankan_optimasi():
     Xtr, Xte, ytr, yte = bagi_data()
     pipa = Pipeline([
@@ -287,11 +287,12 @@ def jalankan_optimasi():
         ("model", SVC(random_state=RANDOM_STATE)),
     ])
     grid = {
-        "seleksi__k": [6, 8, 10, 13],
-        "model__C": [0.1, 1, 10, 50],
-        "model__gamma": ["scale", 0.01, 0.05, 0.1],
+        "seleksi__k": [8, 10, 13],
+        "model__C": [0.1, 1, 10],
+        "model__gamma": ["scale", 0.01, 0.1],
     }
-    gs = GridSearchCV(pipa, grid, cv=5, scoring="accuracy", n_jobs=-1).fit(Xtr, ytr)
+    # n_jobs=1 wajib digunakan di Streamlit Cloud agar tidak melebihi batas RAM
+    gs = GridSearchCV(pipa, grid, cv=5, scoring="accuracy", n_jobs=1).fit(Xtr, ytr)
     bp = gs.best_params_
     terbaik = model_svc_optimasi(bp["seleksi__k"], bp["model__C"], bp["model__gamma"]).fit(Xtr, ytr)
     sebelum = model_svc_optimasi(13, 1, "scale").fit(Xtr, ytr)
